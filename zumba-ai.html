@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1f3b">
+<title>Zumba AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ec;--ink:#1b1f3b;--mute:#6b6f8a;--mod:#f2a900;--vig:#e5383b;--card:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#14172c;--ink:#f1efe8;--mute:#9aa0c4;--card:#1d2142;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:480px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:16px;min-height:100vh}
+h1{font-size:26px;font-weight:800}h1 span{color:var(--vig)}
+h2{font-size:17px;font-weight:700}
+.sub{color:var(--mute);font-size:15px;line-height:1.4}
+.stage{position:relative;border-radius:24px;overflow:hidden;background:#000;aspect-ratio:3/4}
+video,canvas.ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mirror{transform:scaleX(-1)}
+.hud{position:absolute;left:0;right:0;bottom:0;padding:18px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;display:flex;align-items:flex-end;justify-content:space-between}
+.big{font-size:88px;font-weight:800;line-height:.85;font-variant-numeric:tabular-nums}
+.zone{font-size:18px;font-weight:700;text-align:right}
+.bar{height:8px;border-radius:4px;background:rgba(127,127,127,.25);overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width .15s,background .15s}
+button{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:16px;padding:16px;background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+button.small{padding:8px 12px;font-size:14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mod);outline-offset:2px}
+button:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.card{background:var(--card);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.seg{display:flex;background:rgba(127,127,127,.15);border-radius:14px;padding:4px}
+.seg button{flex:1;background:transparent;color:var(--ink);padding:10px;font-size:15px;border-radius:10px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stats b{display:block;font-size:30px;font-weight:800}
+.stats span{font-size:13px;color:var(--mute)}
+canvas.tl{width:100%;height:110px}
+.zbar{display:flex;height:14px;border-radius:7px;overflow:hidden}
+input[type=range]{width:100%;accent-color:var(--vig)}
+.hist{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(127,127,127,.2)}
+.hist:last-child{border:0}
+.hist b{font-size:22px}
+.hidden{display:none!important}
+#msg{color:var(--vig);font-size:14px}
+small{color:var(--mute);font-size:12px;line-height:1.4}
+</style>
+</head>
+<body>
+<main>
+  <section id="home" style="display:flex;flex-direction:column;gap:16px">
+    <div><h1>Zumba <span>AI</span></h1>
+    <p class="sub">Measure how hard you dance. Prop your phone up so your whole body is in view. Video never leaves your device.</p></div>
+    <div class="card">
+      <h2>Sensitivity</h2>
+      <div class="seg" id="sens" role="group" aria-label="Sensitivity">
+        <button data-v="2.4">Easy</button><button data-v="1.6" class="on">Normal</button><button data-v="1.0">Intense</button>
+      </div>
+      <small>Easy suits slow or seated movement. Intense makes it harder to reach a high score.</small>
+      <h2>Camera</h2>
+      <div class="seg" id="cam" role="group" aria-label="Camera">
+        <button data-v="user" class="on">Front</button><button data-v="environment">Back</button>
+      </div>
+    </div>
+    <div class="card" id="histCard">
+      <div class="row" style="align-items:center"><h2>Past sessions</h2><button class="ghost small" id="clear" style="flex:0">Clear</button></div>
+      <div id="hist"></div>
+    </div>
+  </section>
+
+  <section id="live" class="hidden">
+    <div class="stage">
+      <video id="v" playsinline muted></video>
+      <canvas id="o" class="ov"></canvas>
+      <div class="hud"><div class="big" id="score">0</div><div><div class="zone" id="zone">Warming up</div><div id="clock" style="opacity:.8;text-align:right">0:00</div></div></div>
+    </div>
+    <div class="bar" style="margin-top:14px"><i id="fill"></i></div>
+  </section>
+
+  <section id="summary" class="hidden card">
+    <h1 style="font-size:22px">Session summary</h1>
+    <div class="stats">
+      <div><b id="sAvg">0</b><span>Average</span></div>
+      <div><b id="sPeak">0</b><span>Peak</span></div>
+      <div><b id="sActive">0%</b><span>Active time</span></div>
+    </div>
+    <canvas id="tl" class="tl"></canvas>
+    <div class="zbar" id="zbar"></div>
+    <p class="sub" id="zlegend"></p>
+    <label for="rpe" class="sub">How hard did it feel? <b id="rpeV">5</b>/10</label>
+    <input id="rpe" type="range" min="1" max="10" value="5">
+    <p class="sub" id="calib"></p>
+    <small>Scores estimate movement intensity from video. They are not heart rate, calories or medical data.</small>
+  </section>
+
+  <p id="msg" role="alert"></p>
+  <div class="row" style="margin-top:auto">
+    <button id="start">Start dancing</button>
+    <button id="stop" class="ghost hidden">Finish</button>
+  </div>
+</main>
+
+<script type="module">
+import { PoseLandmarker, FilesetResolver, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+const $ = id => document.getElementById(id);
+const JOINTS = [11,12,13,14,15,16,23,24,25,26,27,28];
+const WEIGHT = {15:1.3,16:1.3,27:1.2,28:1.2,25:1,26:1,13:.8,14:.8,23:.9,24:.9,11:.5,12:.5};
+const ZONES = [{n:'Low',max:25,c:'#7b8cde'},{n:'Moderate',max:55,c:'#f2a900'},{n:'Vigorous',max:101,c:'#e5383b'}];
+const zoneOf = s => ZONES.find(z => s < z.max);
+const KEY = 'zumbaai.sessions';
+
+let landmarker, stream, wake, running = false, smooth = null, prevT = 0, ema = 0, perSec = [], bucket = [], t0 = 0, lastSec = 0, avgRaw = 0, current = null;
+let speedRef = 1.6, facing = 'user';
+
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } },
+  set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} }
+};
+
+function seg(id, cb) {
+  $(id).onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    [...$(id).children].forEach(x => x.classList.toggle('on', x === b));
+    cb(b.dataset.v);
+  };
+}
+seg('sens', v => speedRef = +v);
+seg('cam', v => facing = v);
+
+function renderHistory() {
+  const s = store.get();
+  $('histCard').classList.toggle('hidden', !s.length);
+  $('hist').innerHTML = s.slice(-6).reverse().map(x => {
+    const d = new Date(x.date), m = Math.round(x.secs / 6) / 10;
+    return `<div class="hist"><div>${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}<br><small>${m} min · RPE ${x.rpe ?? '–'}</small></div><b style="color:${zoneOf(x.avg).c}">${x.avg}</b></div>`;
+  }).join('');
+}
+$('clear').onclick = () => { store.set([]); renderHistory(); };
+
+async function init() {
+  const fs = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  const opts = d => ({ baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate: d }, runningMode: "VIDEO", numPoses: 1 });
+  try { landmarker = await PoseLandmarker.createFromOptions(fs, opts("GPU")); }
+  catch { landmarker = await PoseLandmarker.createFromOptions(fs, opts("CPU")); }
+}
+
+const torso = lm => {
+  const mx = (lm[11].x + lm[12].x) / 2, my = (lm[11].y + lm[12].y) / 2;
+  const hx = (lm[23].x + lm[24].x) / 2, hy = (lm[23].y + lm[24].y) / 2;
+  return Math.hypot(mx - hx, my - hy) || 1e-4;
+};
+
+// Temporal smoothing: low-pass the landmarks to cut jitter, then measure speed of the smoothed track.
+function instantSpeed(lm, t) {
+  const size = torso(lm), a = 0.55;
+  const cur = {}; JOINTS.forEach(j => cur[j] = [lm[j].x, lm[j].y]);
+  let sp = 0;
+  if (smooth && t > prevT) {
+    const dt = (t - prevT) / 1000; let sum = 0, w = 0;
+    for (const j of JOINTS) {
+      if ((lm[j].visibility ?? 1) < 0.4) { cur[j] = smooth[j]; continue; }
+      const nx = smooth[j][0] + a * (cur[j][0] - smooth[j][0]);
+      const ny = smooth[j][1] + a * (cur[j][1] - smooth[j][1]);
+      sum += Math.hypot(nx - smooth[j][0], ny - smooth[j][1]) / size / dt * WEIGHT[j]; w += WEIGHT[j];
+      cur[j] = [nx, ny];
+    }
+    sp = w ? Math.min(sum / w, 8) : 0;
+  }
+  smooth = cur; prevT = t; return sp;
+}
+const toScore = sp => 100 * (1 - Math.exp(-sp / speedRef));
+
+function loop() {
+  if (!running) return;
+  const v = $('v'), t = performance.now();
+  if (v.readyState >= 2) {
+    const res = landmarker.detectForVideo(v, t), c = $('o'), ctx = c.getContext('2d');
+    c.width = v.videoWidth; c.height = v.videoHeight; ctx.clearRect(0, 0, c.width, c.height);
+    if (res.landmarks.length) {
+      const lm = res.landmarks[0];
+      new DrawingUtils(ctx).drawConnectors(lm, PoseLandmarker.POSE_CONNECTIONS, { color: "rgba(255,255,255,.7)", lineWidth: 3 });
+      const sc = toScore(instantSpeed(lm, t));
+      ema = ema * 0.88 + sc * 0.12; bucket.push(sc);
+      const s = Math.round(ema), z = zoneOf(s);
+      $('score').textContent = s; $('zone').textContent = z.n;
+      $('fill').style.width = s + '%'; $('fill').style.background = z.c;
+    } else { smooth = null; $('zone').textContent = 'Step back so I can see you'; }
+    const sec = Math.floor((t - t0) / 1000);
+    if (sec > lastSec) {
+      lastSec = sec;
+      perSec.push(bucket.length ? bucket.reduce((a, b) => a + b) / bucket.length : 0); bucket = [];
+      $('clock').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+$('start').onclick = async () => {
+  $('msg').textContent = '';
+  const btn = $('start'); btn.disabled = true; btn.textContent = 'Loading…';
+  try {
+    if (!landmarker) await init();
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: 640, height: 480 }, audio: false });
+    $('v').srcObject = stream; await $('v').play();
+  } catch (e) {
+    $('msg').textContent = 'Could not start. Allow camera access and open this page over https or localhost.';
+    btn.disabled = false; btn.textContent = 'Start dancing'; return;
+  }
+  try { wake = await navigator.wakeLock?.request('screen'); } catch {}
+  $('v').classList.toggle('mirror', facing === 'user'); $('o').classList.toggle('mirror', facing === 'user');
+  perSec = []; bucket = []; smooth = null; ema = 0; lastSec = 0; t0 = performance.now(); running = true;
+  ['home','summary'].forEach(i => $(i).classList.add('hidden')); $('live').classList.remove('hidden');
+  btn.classList.add('hidden'); btn.disabled = false; $('stop').classList.remove('hidden');
+  loop();
+};
+
+$('stop').onclick = () => {
+  running = false; stream?.getTracks().forEach(t => t.stop()); wake?.release?.();
+  $('live').classList.add('hidden'); $('stop').classList.add('hidden');
+  $('start').classList.remove('hidden'); $('start').textContent = 'New session';
+  if (perSec.length < 5) { $('msg').textContent = 'Session too short to score. Try at least 10 seconds.'; $('home').classList.remove('hidden'); return; }
+  $('summary').classList.remove('hidden'); showSummary();
+};
+
+function showSummary() {
+  const d = perSec, avg = d.reduce((a, b) => a + b) / d.length; avgRaw = avg;
+  $('sAvg').textContent = Math.round(avg);
+  $('sPeak').textContent = Math.round(Math.max(...d));
+  $('sActive').textContent = Math.round(100 * d.filter(x => x >= 25).length / d.length) + '%';
+  const counts = ZONES.map(z => d.filter(x => zoneOf(x) === z).length);
+  $('zbar').innerHTML = ZONES.map((z, i) => `<i style="width:${100 * counts[i] / d.length}%;background:${z.c}"></i>`).join('');
+  $('zlegend').textContent = ZONES.map((z, i) => `${z.n} ${Math.round(counts[i] / 6) / 10} min`).join(' · ');
+  const c = $('tl'), r = devicePixelRatio || 1, W = c.clientWidth * r, H = c.clientHeight * r;
+  c.width = W; c.height = H;
+  const x = c.getContext('2d'), bw = W / d.length;
+  d.forEach((val, i) => { x.fillStyle = zoneOf(val).c; const h = val / 100 * H; x.fillRect(i * bw, H - h, Math.max(bw - 1, 1), h); });
+  current = { date: Date.now(), secs: d.length, avg: Math.round(avg), peak: Math.round(Math.max(...d)), rpe: 5 };
+  const all = store.get(); all.push(current); store.set(all.slice(-50));
+  $('rpe').value = 5; updateCalib(); renderHistory();
+}
+
+function updateCalib() {
+  const rpe = +$('rpe').value; $('rpeV').textContent = rpe;
+  const diff = Math.round(avgRaw - rpe * 10);
+  $('calib').textContent = Math.abs(diff) < 12 ? 'Your measured intensity matches how it felt.'
+    : diff > 0 ? 'The score ran higher than your effort. Try the Easy sensitivity setting.'
+    : 'The score ran lower than your effort. Try the Intense setting, or make sure your whole body is in frame.';
+}
+$('rpe').oninput = () => {
+  updateCalib();
+  if (current) { const all = store.get(); if (all.length) { all[all.length - 1].rpe = +$('rpe').value; store.set(all); renderHistory(); } }
+};
+
+renderHistory();
+</script>
+</body>
+</html>
