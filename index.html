@@ -11,57 +11,67 @@
 @media (prefers-color-scheme:dark){:root{--bg:#14172c;--ink:#f1efe8;--mute:#9aa0c4;--card:#1d2142;color-scheme:dark}}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:480px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:16px;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:16px;min-height:100vh}
 h1{font-size:26px;font-weight:800}h1 span{color:var(--vig)}
 h2{font-size:17px;font-weight:700}
 .sub{color:var(--mute);font-size:15px;line-height:1.4}
+small{color:var(--mute);font-size:12px;line-height:1.4}
 .stage{position:relative;border-radius:24px;overflow:hidden;background:#000;aspect-ratio:3/4}
+.fill{position:absolute;inset:0}
 video,canvas.ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mirror{transform:scaleX(-1)}
-.hud{position:absolute;left:0;right:0;bottom:0;padding:18px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;display:flex;align-items:flex-end;justify-content:space-between}
+.hud{position:absolute;left:0;right:0;bottom:0;padding:18px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;display:flex;align-items:flex-end;justify-content:space-between}
 .big{font-size:88px;font-weight:800;line-height:.85;font-variant-numeric:tabular-nums}
 .zone{font-size:18px;font-weight:700;text-align:right}
+.badge{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:12px;padding:6px 12px;font-size:14px;font-weight:700}
+.flip{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;padding:8px 12px;font-size:14px;border-radius:12px}
 .bar{height:8px;border-radius:4px;background:rgba(127,127,127,.25);overflow:hidden}
 .bar i{display:block;height:100%;width:0;transition:width .15s,background .15s}
 button{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:16px;padding:16px;background:var(--ink);color:var(--bg);cursor:pointer}
 button.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 button.small{padding:8px 12px;font-size:14px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--mod);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mod);outline-offset:2px}
 button:disabled{opacity:.5}
 .row{display:flex;gap:10px}.row>*{flex:1}
 .card{background:var(--card);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
 .seg{display:flex;background:rgba(127,127,127,.15);border-radius:14px;padding:4px}
 .seg button{flex:1;background:transparent;color:var(--ink);padding:10px;font-size:15px;border-radius:10px}
 .seg button.on{background:var(--ink);color:var(--bg)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stats b{display:block;font-size:30px;font-weight:800}
-.stats span{font-size:13px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats b{display:block;font-size:28px;font-weight:800}
+.stats span{font-size:12px;color:var(--mute)}
 canvas.tl{width:100%;height:110px}
 .zbar{display:flex;height:14px;border-radius:7px;overflow:hidden}
 input[type=range]{width:100%;accent-color:var(--vig)}
-.hist{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(127,127,127,.2)}
-.hist:last-child{border:0}
-.hist b{font-size:22px}
+.hist,.dancer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(127,127,127,.2)}
+.hist:last-child,.dancer:last-child{border:0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.dancer .nm{flex:1;display:flex;align-items:center;gap:8px;font-weight:700}
+.dancer .mini{flex:2}
+.dancer b{width:36px;text-align:right;font-size:18px}
+.awards{display:grid;gap:8px}
+.award{background:rgba(127,127,127,.12);border-radius:14px;padding:10px 12px;font-size:14px}
+.award b{display:block;font-size:12px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .hidden{display:none!important}
 #msg{color:var(--vig);font-size:14px}
-small{color:var(--mute);font-size:12px;line-height:1.4}
 </style>
 </head>
 <body>
 <main>
   <section id="home" style="display:flex;flex-direction:column;gap:16px">
     <div><h1>Zumba <span>AI</span></h1>
-    <p class="sub">Measure how hard you dance. Prop your phone up so your whole body is in view. Video never leaves your device.</p></div>
+    <p class="sub">Dance alone or with a class. The app finds everyone in view automatically and scores each dancer and the group. Video stays on your device.</p></div>
     <div class="card">
+      <h2>Goal</h2>
+      <div class="seg" id="goal" role="group" aria-label="Goal"><button data-v="0" class="on">Open</button><button data-v="10">10 min</button><button data-v="20">20 min</button><button data-v="30">30 min</button></div>
       <h2>Sensitivity</h2>
-      <div class="seg" id="sens" role="group" aria-label="Sensitivity">
-        <button data-v="2.4">Easy</button><button data-v="1.6" class="on">Normal</button><button data-v="1.0">Intense</button>
-      </div>
-      <small>Easy suits slow or seated movement. Intense makes it harder to reach a high score.</small>
+      <div class="seg" id="sens" role="group" aria-label="Sensitivity"><button data-v="2.4">Easy</button><button data-v="1.6" class="on">Normal</button><button data-v="1.0">Intense</button></div>
+      <h2>Accuracy</h2>
+      <div class="seg" id="model" role="group" aria-label="Accuracy"><button data-v="lite" class="on">Fast</button><button data-v="full">Accurate</button></div>
+      <small>Fast runs best on older phones. Accurate tracks groups and fast moves better but needs a stronger device.</small>
       <h2>Camera</h2>
-      <div class="seg" id="cam" role="group" aria-label="Camera">
-        <button data-v="user" class="on">Front</button><button data-v="environment">Back</button>
-      </div>
+      <div class="seg" id="cam" role="group" aria-label="Camera"><button data-v="user" class="on">Front</button><button data-v="environment">Back</button></div>
+      <small>You can also flip the camera during a session.</small>
     </div>
     <div class="card" id="histCard">
       <div class="row" style="align-items:center"><h2>Past sessions</h2><button class="ghost small" id="clear" style="flex:0">Clear</button></div>
@@ -71,11 +81,13 @@ small{color:var(--mute);font-size:12px;line-height:1.4}
 
   <section id="live" class="hidden">
     <div class="stage">
-      <video id="v" playsinline muted></video>
-      <canvas id="o" class="ov"></canvas>
-      <div class="hud"><div class="big" id="score">0</div><div><div class="zone" id="zone">Warming up</div><div id="clock" style="opacity:.8;text-align:right">0:00</div></div></div>
+      <div class="fill mirror" id="mir"><video id="v" playsinline muted></video><canvas id="o" class="ov"></canvas></div>
+      <div class="badge" id="badge">Looking for dancers…</div>
+      <button class="flip" id="flip" aria-label="Switch camera">Flip camera</button>
+      <div class="hud"><div><div class="big" id="score">0</div><small style="color:#fff;opacity:.8" id="scoreLbl">intensity</small></div><div><div class="zone" id="zone">Warming up</div><div id="clock" style="opacity:.85;text-align:right">0:00</div><div id="sync" style="opacity:.85;text-align:right;font-size:14px"></div></div></div>
     </div>
     <div class="bar" style="margin-top:14px"><i id="fill"></i></div>
+    <div class="card hidden" id="board" style="margin-top:14px"></div>
   </section>
 
   <section id="summary" class="hidden card">
@@ -83,14 +95,18 @@ small{color:var(--mute);font-size:12px;line-height:1.4}
     <div class="stats">
       <div><b id="sAvg">0</b><span>Average</span></div>
       <div><b id="sPeak">0</b><span>Peak</span></div>
-      <div><b id="sActive">0%</b><span>Active time</span></div>
+      <div><b id="sActive">0%</b><span>Active</span></div>
+      <div><b id="sDancers">1</b><span>Dancers</span></div>
     </div>
     <canvas id="tl" class="tl"></canvas>
     <div class="zbar" id="zbar"></div>
     <p class="sub" id="zlegend"></p>
+    <div id="people"></div>
+    <div class="awards" id="awards"></div>
     <label for="rpe" class="sub">How hard did it feel? <b id="rpeV">5</b>/10</label>
     <input id="rpe" type="range" min="1" max="10" value="5">
     <p class="sub" id="calib"></p>
+    <div class="row"><button class="ghost" id="share">Share</button><button class="ghost" id="csv">Export CSV</button></div>
     <small>Scores estimate movement intensity from video. They are not heart rate, calories or medical data.</small>
   </section>
 
@@ -105,45 +121,49 @@ small{color:var(--mute);font-size:12px;line-height:1.4}
 import { PoseLandmarker, FilesetResolver, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
 const $ = id => document.getElementById(id);
+const avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 const JOINTS = [11,12,13,14,15,16,23,24,25,26,27,28];
 const WEIGHT = {15:1.3,16:1.3,27:1.2,28:1.2,25:1,26:1,13:.8,14:.8,23:.9,24:.9,11:.5,12:.5};
 const ZONES = [{n:'Low',max:25,c:'#7b8cde'},{n:'Moderate',max:55,c:'#f2a900'},{n:'Vigorous',max:101,c:'#e5383b'}];
+const COLORS = ['#ff6b6b','#4dd4ac','#ffd166','#6ea8fe','#c77dff','#ff9f43','#2ec4b6','#f15bb5'];
 const zoneOf = s => ZONES.find(z => s < z.max);
 const KEY = 'zumbaai.sessions';
+const MAX_POSES = 6, LOST_MS = 1500;
 
-let landmarker, stream, wake, running = false, smooth = null, prevT = 0, ema = 0, perSec = [], bucket = [], t0 = 0, lastSec = 0, avgRaw = 0, current = null;
-let speedRef = 1.6, facing = 'user';
+let landmarker, loadedModel, stream, wake, running = false, tracks = [], nextId = 1, classSec = [], t0 = 0, lastSec = 0, lastBoard = 0, goalDone = false;
+let cfg = { speedRef: 1.6, facing: 'user', model: 'lite', goal: 0 };
+let classEma = 0, summaryData = null;
 
 const store = {
   get() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } },
   set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} }
 };
-
 function seg(id, cb) {
-  $(id).onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    [...$(id).children].forEach(x => x.classList.toggle('on', x === b));
-    cb(b.dataset.v);
-  };
+  $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return;
+    [...$(id).children].forEach(x => x.classList.toggle('on', x === b)); cb(b.dataset.v); };
 }
-seg('sens', v => speedRef = +v);
-seg('cam', v => facing = v);
+seg('sens', v => cfg.speedRef = +v); seg('cam', v => cfg.facing = v);
+seg('model', v => cfg.model = v); seg('goal', v => cfg.goal = +v);
 
 function renderHistory() {
   const s = store.get();
   $('histCard').classList.toggle('hidden', !s.length);
   $('hist').innerHTML = s.slice(-6).reverse().map(x => {
-    const d = new Date(x.date), m = Math.round(x.secs / 6) / 10;
-    return `<div class="hist"><div>${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}<br><small>${m} min · RPE ${x.rpe ?? '–'}</small></div><b style="color:${zoneOf(x.avg).c}">${x.avg}</b></div>`;
+    const d = new Date(x.date);
+    return `<div class="hist"><div>${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}<br><small>${Math.round(x.secs/6)/10} min · ${x.dancers||1} dancer${(x.dancers||1)>1?'s':''} · RPE ${x.rpe ?? '–'}</small></div><b style="font-size:22px;color:${zoneOf(x.avg).c}">${x.avg}</b></div>`;
   }).join('');
 }
 $('clear').onclick = () => { store.set([]); renderHistory(); };
 
-async function init() {
+async function loadModel() {
+  if (landmarker && loadedModel === cfg.model) return;
+  landmarker?.close?.();
   const fs = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-  const opts = d => ({ baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task", delegate: d }, runningMode: "VIDEO", numPoses: 1 });
+  const url = `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${cfg.model}/float16/1/pose_landmarker_${cfg.model}.task`;
+  const opts = d => ({ baseOptions: { modelAssetPath: url, delegate: d }, runningMode: "VIDEO", numPoses: MAX_POSES, minPoseDetectionConfidence: .5, minTrackingConfidence: .5 });
   try { landmarker = await PoseLandmarker.createFromOptions(fs, opts("GPU")); }
   catch { landmarker = await PoseLandmarker.createFromOptions(fs, opts("CPU")); }
+  loadedModel = cfg.model;
 }
 
 const torso = lm => {
@@ -151,26 +171,42 @@ const torso = lm => {
   const hx = (lm[23].x + lm[24].x) / 2, hy = (lm[23].y + lm[24].y) / 2;
   return Math.hypot(mx - hx, my - hy) || 1e-4;
 };
+const centre = lm => [(lm[11].x + lm[12].x + lm[23].x + lm[24].x) / 4, (lm[11].y + lm[12].y + lm[23].y + lm[24].y) / 4];
+const toScore = sp => 100 * (1 - Math.exp(-sp / cfg.speedRef));
 
-// Temporal smoothing: low-pass the landmarks to cut jitter, then measure speed of the smoothed track.
-function instantSpeed(lm, t) {
+function speedFor(tr, lm, t) {
   const size = torso(lm), a = 0.55;
   const cur = {}; JOINTS.forEach(j => cur[j] = [lm[j].x, lm[j].y]);
   let sp = 0;
-  if (smooth && t > prevT) {
-    const dt = (t - prevT) / 1000; let sum = 0, w = 0;
+  if (tr.smooth && t - tr.prevT < 400 && t > tr.prevT) {
+    const dt = (t - tr.prevT) / 1000; let sum = 0, w = 0;
     for (const j of JOINTS) {
-      if ((lm[j].visibility ?? 1) < 0.4) { cur[j] = smooth[j]; continue; }
-      const nx = smooth[j][0] + a * (cur[j][0] - smooth[j][0]);
-      const ny = smooth[j][1] + a * (cur[j][1] - smooth[j][1]);
-      sum += Math.hypot(nx - smooth[j][0], ny - smooth[j][1]) / size / dt * WEIGHT[j]; w += WEIGHT[j];
+      if ((lm[j].visibility ?? 1) < 0.4) { cur[j] = tr.smooth[j]; continue; }
+      const nx = tr.smooth[j][0] + a * (cur[j][0] - tr.smooth[j][0]);
+      const ny = tr.smooth[j][1] + a * (cur[j][1] - tr.smooth[j][1]);
+      sum += Math.hypot(nx - tr.smooth[j][0], ny - tr.smooth[j][1]) / size / dt * WEIGHT[j]; w += WEIGHT[j];
       cur[j] = [nx, ny];
     }
     sp = w ? Math.min(sum / w, 8) : 0;
   }
-  smooth = cur; prevT = t; return sp;
+  tr.smooth = cur; tr.prevT = t; return sp;
 }
-const toScore = sp => 100 * (1 - Math.exp(-sp / speedRef));
+
+// Match this frame's detections to existing dancers by nearest body centre, so each person keeps an identity.
+function assign(dets, t) {
+  const act = tracks.filter(tr => t - tr.lastSeen < LOST_MS);
+  const pairs = [];
+  dets.forEach((d, i) => act.forEach((tr, j) => { const dist = Math.hypot(d.c[0] - tr.c[0], d.c[1] - tr.c[1]); if (dist < 0.22) pairs.push([dist, i, j]); }));
+  pairs.sort((a, b) => a[0] - b[0]);
+  const usedD = new Set(), usedT = new Set();
+  for (const [, i, j] of pairs) { if (usedD.has(i) || usedT.has(j)) continue; usedD.add(i); usedT.add(j); dets[i].tr = act[j]; }
+  dets.forEach(d => {
+    if (!d.tr && tracks.length < 12) {
+      d.tr = { id: nextId++, c: d.c, smooth: null, prevT: 0, ema: 0, bucket: [], secs: [], lastSeen: t, color: COLORS[(nextId - 2) % COLORS.length] };
+      tracks.push(d.tr);
+    }
+  });
+}
 
 function loop() {
   if (!running) return;
@@ -178,39 +214,76 @@ function loop() {
   if (v.readyState >= 2) {
     const res = landmarker.detectForVideo(v, t), c = $('o'), ctx = c.getContext('2d');
     c.width = v.videoWidth; c.height = v.videoHeight; ctx.clearRect(0, 0, c.width, c.height);
-    if (res.landmarks.length) {
-      const lm = res.landmarks[0];
-      new DrawingUtils(ctx).drawConnectors(lm, PoseLandmarker.POSE_CONNECTIONS, { color: "rgba(255,255,255,.7)", lineWidth: 3 });
-      const sc = toScore(instantSpeed(lm, t));
-      ema = ema * 0.88 + sc * 0.12; bucket.push(sc);
-      const s = Math.round(ema), z = zoneOf(s);
+    const dets = res.landmarks.map(lm => ({ lm, c: centre(lm) }));
+    assign(dets, t);
+    const du = new DrawingUtils(ctx), mirrored = cfg.facing === 'user';
+    for (const d of dets) {
+      const tr = d.tr; if (!tr) continue;
+      tr.c = d.c; tr.lastSeen = t;
+      const sc = toScore(speedFor(tr, d.lm, t));
+      tr.ema = tr.ema * 0.88 + sc * 0.12; tr.bucket.push(sc);
+      du.drawConnectors(d.lm, PoseLandmarker.POSE_CONNECTIONS, { color: tr.color, lineWidth: 4 });
+      ctx.save(); ctx.translate(d.lm[0].x * c.width, Math.max(24, d.lm[0].y * c.height - 28));
+      if (mirrored) ctx.scale(-1, 1);
+      ctx.font = '700 28px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.fillStyle = tr.color;
+      const txt = String(Math.round(tr.ema)); ctx.strokeText(txt, 0, 0); ctx.fillText(txt, 0, 0); ctx.restore();
+    }
+    const live = tracks.filter(tr => t - tr.lastSeen < 500);
+    $('badge').textContent = live.length === 0 ? 'Looking for dancers…' : live.length === 1 ? 'Solo' : `Group · ${live.length} dancers`;
+    if (live.length) {
+      const vals = live.map(tr => tr.ema), m = avg(vals);
+      classEma = m; const s = Math.round(m), z = zoneOf(s);
       $('score').textContent = s; $('zone').textContent = z.n;
+      $('scoreLbl').textContent = live.length > 1 ? 'class energy' : 'intensity';
       $('fill').style.width = s + '%'; $('fill').style.background = z.c;
-    } else { smooth = null; $('zone').textContent = 'Step back so I can see you'; }
+      if (live.length > 1 && m > 15) {
+        const sd = Math.sqrt(avg(vals.map(x => (x - m) ** 2)));
+        $('sync').textContent = 'Sync ' + Math.round(100 * (1 - Math.min(1, sd / m))) + '%';
+      } else $('sync').textContent = '';
+    } else { $('zone').textContent = 'Step back so I can see you'; $('sync').textContent = ''; }
+    if (t - lastBoard > 500) { lastBoard = t; renderBoard(live); }
     const sec = Math.floor((t - t0) / 1000);
     if (sec > lastSec) {
-      lastSec = sec;
-      perSec.push(bucket.length ? bucket.reduce((a, b) => a + b) / bucket.length : 0); bucket = [];
-      $('clock').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+      lastSec = sec; const vals = [];
+      for (const tr of tracks) if (tr.bucket.length) { const x = avg(tr.bucket); tr.secs.push({ s: sec, v: x }); vals.push(x); tr.bucket = []; }
+      classSec.push(vals.length ? avg(vals) : 0);
+      const goalTxt = cfg.goal ? ` / ${cfg.goal}:00` : '';
+      $('clock').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') + goalTxt;
+      if (cfg.goal && !goalDone && sec >= cfg.goal * 60) { goalDone = true; navigator.vibrate?.([200, 100, 200]); $('zone').textContent = 'Goal reached!'; }
     }
   }
   requestAnimationFrame(loop);
 }
 
+function renderBoard(live) {
+  const b = $('board');
+  b.classList.toggle('hidden', live.length < 2);
+  if (live.length < 2) return;
+  b.innerHTML = [...live].sort((x, y) => y.ema - x.ema).map(tr =>
+    `<div class="dancer"><span class="nm"><i class="dot" style="background:${tr.color}"></i>Dancer ${tr.id}</span><div class="bar mini"><i style="width:${tr.ema}%;background:${tr.color}"></i></div><b>${Math.round(tr.ema)}</b></div>`).join('');
+}
+
+async function openStream(facing) {
+  stream?.getTracks().forEach(t => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: 640, height: 480 }, audio: false });
+  $('v').srcObject = stream; await $('v').play();
+  const mir = facing === 'user'; $('mir').classList.toggle('mirror', mir);
+}
+
+$('flip').onclick = async () => {
+  const next = cfg.facing === 'user' ? 'environment' : 'user', prev = cfg.facing;
+  try { cfg.facing = next; await openStream(next); tracks.forEach(tr => tr.smooth = null); }
+  catch { cfg.facing = prev; try { await openStream(prev); } catch {} $('msg').textContent = 'No other camera found on this device.'; }
+};
+
 $('start').onclick = async () => {
   $('msg').textContent = '';
   const btn = $('start'); btn.disabled = true; btn.textContent = 'Loading…';
-  try {
-    if (!landmarker) await init();
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: 640, height: 480 }, audio: false });
-    $('v').srcObject = stream; await $('v').play();
-  } catch (e) {
-    $('msg').textContent = 'Could not start. Allow camera access and open this page over https or localhost.';
-    btn.disabled = false; btn.textContent = 'Start dancing'; return;
-  }
+  try { await loadModel(); await openStream(cfg.facing); }
+  catch { $('msg').textContent = 'Could not start. Allow camera access and open this page over https or localhost.'; btn.disabled = false; btn.textContent = 'Start dancing'; return; }
   try { wake = await navigator.wakeLock?.request('screen'); } catch {}
-  $('v').classList.toggle('mirror', facing === 'user'); $('o').classList.toggle('mirror', facing === 'user');
-  perSec = []; bucket = []; smooth = null; ema = 0; lastSec = 0; t0 = performance.now(); running = true;
+  tracks = []; nextId = 1; classSec = []; classEma = 0; lastSec = 0; goalDone = false; t0 = performance.now(); running = true;
+  $('clock').textContent = '0:00' + (cfg.goal ? ` / ${cfg.goal}:00` : '');
   ['home','summary'].forEach(i => $(i).classList.add('hidden')); $('live').classList.remove('hidden');
   btn.classList.add('hidden'); btn.disabled = false; $('stop').classList.remove('hidden');
   loop();
@@ -220,37 +293,61 @@ $('stop').onclick = () => {
   running = false; stream?.getTracks().forEach(t => t.stop()); wake?.release?.();
   $('live').classList.add('hidden'); $('stop').classList.add('hidden');
   $('start').classList.remove('hidden'); $('start').textContent = 'New session';
-  if (perSec.length < 5) { $('msg').textContent = 'Session too short to score. Try at least 10 seconds.'; $('home').classList.remove('hidden'); return; }
+  if (classSec.length < 5) { $('msg').textContent = 'Session too short to score. Try at least 10 seconds.'; $('home').classList.remove('hidden'); return; }
   $('summary').classList.remove('hidden'); showSummary();
 };
 
 function showSummary() {
-  const d = perSec, avg = d.reduce((a, b) => a + b) / d.length; avgRaw = avg;
-  $('sAvg').textContent = Math.round(avg);
-  $('sPeak').textContent = Math.round(Math.max(...d));
-  $('sActive').textContent = Math.round(100 * d.filter(x => x >= 25).length / d.length) + '%';
+  const d = classSec, mean = avg(d);
+  const people = tracks.filter(tr => tr.secs.length >= 5).map(tr => {
+    const vs = tr.secs.map(x => x.v), m = avg(vs);
+    return { tr, avg: m, peak: Math.max(...vs), active: vs.filter(x => x >= 25).length / vs.length, sd: Math.sqrt(avg(vs.map(x => (x - m) ** 2))) };
+  });
+  const n = Math.max(1, people.length);
+  $('sAvg').textContent = Math.round(mean); $('sPeak').textContent = Math.round(Math.max(...d));
+  $('sActive').textContent = Math.round(100 * d.filter(x => x >= 25).length / d.length) + '%'; $('sDancers').textContent = n;
   const counts = ZONES.map(z => d.filter(x => zoneOf(x) === z).length);
   $('zbar').innerHTML = ZONES.map((z, i) => `<i style="width:${100 * counts[i] / d.length}%;background:${z.c}"></i>`).join('');
   $('zlegend').textContent = ZONES.map((z, i) => `${z.n} ${Math.round(counts[i] / 6) / 10} min`).join(' · ');
-  const c = $('tl'), r = devicePixelRatio || 1, W = c.clientWidth * r, H = c.clientHeight * r;
-  c.width = W; c.height = H;
+  const c = $('tl'), r = devicePixelRatio || 1, W = c.clientWidth * r, H = c.clientHeight * r; c.width = W; c.height = H;
   const x = c.getContext('2d'), bw = W / d.length;
   d.forEach((val, i) => { x.fillStyle = zoneOf(val).c; const h = val / 100 * H; x.fillRect(i * bw, H - h, Math.max(bw - 1, 1), h); });
-  current = { date: Date.now(), secs: d.length, avg: Math.round(avg), peak: Math.round(Math.max(...d)), rpe: 5 };
-  const all = store.get(); all.push(current); store.set(all.slice(-50));
+
+  $('people').innerHTML = people.length > 1 ? people.sort((a, b) => b.avg - a.avg).map(p =>
+    `<div class="dancer"><span class="nm"><i class="dot" style="background:${p.tr.color}"></i>Dancer ${p.tr.id}</span><small>peak ${Math.round(p.peak)} · active ${Math.round(p.active * 100)}%</small><b>${Math.round(p.avg)}</b></div>`).join('') : '';
+  const aw = [];
+  if (people.length > 1) {
+    const by = (k, dir = 1) => [...people].sort((a, b) => dir * (b[k] - a[k]))[0];
+    aw.push(['Energy champion', by('avg')], ['Peak power', by('peak')], ['Steady mover', by('sd', -1)]);
+  }
+  $('awards').innerHTML = aw.map(([t, p]) => `<div class="award"><b>${t}</b>Dancer ${p.tr.id}</div>`).join('');
+
+  summaryData = { date: Date.now(), secs: d.length, avg: Math.round(mean), peak: Math.round(Math.max(...d)), dancers: n, rpe: 5, people };
+  const all = store.get(); all.push({ date: summaryData.date, secs: d.length, avg: summaryData.avg, peak: summaryData.peak, dancers: n, rpe: 5 }); store.set(all.slice(-50));
   $('rpe').value = 5; updateCalib(); renderHistory();
 }
 
 function updateCalib() {
   const rpe = +$('rpe').value; $('rpeV').textContent = rpe;
-  const diff = Math.round(avgRaw - rpe * 10);
+  const diff = Math.round(summaryData.avg - rpe * 10);
   $('calib').textContent = Math.abs(diff) < 12 ? 'Your measured intensity matches how it felt.'
     : diff > 0 ? 'The score ran higher than your effort. Try the Easy sensitivity setting.'
     : 'The score ran lower than your effort. Try the Intense setting, or make sure your whole body is in frame.';
 }
 $('rpe').oninput = () => {
   updateCalib();
-  if (current) { const all = store.get(); if (all.length) { all[all.length - 1].rpe = +$('rpe').value; store.set(all); renderHistory(); } }
+  const all = store.get(); if (all.length) { all[all.length - 1].rpe = +$('rpe').value; store.set(all); renderHistory(); }
+};
+
+$('share').onclick = async () => {
+  const s = summaryData, text = `Zumba AI: ${Math.round(s.secs / 6) / 10} min, average intensity ${s.avg}, peak ${s.peak}, ${s.dancers} dancer${s.dancers > 1 ? 's' : ''}.`;
+  try { navigator.share ? await navigator.share({ text }) : await navigator.clipboard.writeText(text); $('msg').textContent = ''; } catch {}
+};
+$('csv').onclick = () => {
+  const ps = summaryData.people, head = ['second', 'class', ...ps.map(p => 'dancer' + p.tr.id)];
+  const rows = classSec.map((v, i) => [i + 1, v.toFixed(1), ...ps.map(p => { const e = p.tr.secs.find(x => x.s === i + 1); return e ? e.v.toFixed(1) : ''; })]);
+  const blob = new Blob([[head, ...rows].map(r => r.join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'zumba-ai-session.csv'; a.click();
 };
 
 renderHistory();
